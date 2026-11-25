@@ -1,0 +1,10 @@
+# Secrets: never commit real credentials
+.env
+
+# Build output
+/bin/
+*.exe
+
+# Editor files
+.vscode/
+.idea/
