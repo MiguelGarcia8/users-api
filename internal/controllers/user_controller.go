@@ -53,6 +53,7 @@ func (uc *UserController) Create(c *gin.Context) {
 	if !bindJSON(c, &input) {
 		return
 	}
+
 	user, err := uc.service.Create(input)
 	if err != nil {
 		respondWithError(c, err)
