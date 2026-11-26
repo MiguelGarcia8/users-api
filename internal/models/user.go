@@ -11,3 +11,11 @@ type User struct {
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
+
+// UserInput is the data a client sends to create or update a user.
+// It is separate from User so clients cannot set fields like ID or CreatedAt.
+type UserInput struct {
+	Name    string `json:"name"`
+	Surname string `json:"surname"`
+	Email   string `json:"email"`
+}
