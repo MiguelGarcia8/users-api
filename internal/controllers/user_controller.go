@@ -50,11 +50,9 @@ func (uc *UserController) GetByID(c *gin.Context) {
 // Create stores a new user.
 func (uc *UserController) Create(c *gin.Context) {
 	var input models.UserInput
-	if err := c.ShouldBindJSON(&input); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "request body is not valid JSON"})
+	if !bindJSON(c, &input) {
 		return
 	}
-
 	user, err := uc.service.Create(input)
 	if err != nil {
 		respondWithError(c, err)
@@ -122,4 +120,19 @@ func respondWithError(c *gin.Context, err error) {
 		log.Printf("internal error: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
 	}
+}
+
+// bindJSON reads the request body into input. It answers 413 if the body is too
+// large and 400 if it is not valid JSON, and returns false in both cases.
+func bindJSON(c *gin.Context, input *models.UserInput) bool {
+	if err := c.ShouldBindJSON(input); err != nil {
+		var maxBytesErr *http.MaxBytesError
+		if errors.As(err, &maxBytesErr) {
+			c.JSON(http.StatusRequestEntityTooLarge, gin.H{"error": "request body is too large"})
+			return false
+		}
+		c.JSON(http.StatusBadRequest, gin.H{"error": "request body is not valid JSON"})
+		return false
+	}
+	return true
 }
